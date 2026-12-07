@@ -72,8 +72,11 @@ public final class CoreServerService extends Service {
                     Log.i(TAG, "Starting autonomous background daemon...");
                     ProcessBuilder pb = new ProcessBuilder(daemonBin.getAbsolutePath(), "start");
                     pb.directory(getFilesDir());
-                    pb.environment().put("PATH", getFilesDir().getAbsolutePath() + "/usr/bin:" + System.getenv("PATH"));
-                    pb.environment().put("HOME", getFilesDir().getAbsolutePath());
+                    String filesPath = getFilesDir().getAbsolutePath();
+                    pb.environment().put("PATH", filesPath + "/usr/bin:" + System.getenv("PATH"));
+                    pb.environment().put("HOME", filesPath);
+                    pb.environment().put("PREFIX", filesPath + "/usr");
+                    pb.environment().put("LD_LIBRARY_PATH", filesPath + "/usr/lib");
                     pb.start();
                 }
             } catch (Exception e) {
@@ -89,8 +92,11 @@ public final class CoreServerService extends Service {
                 Log.i(TAG, "Stopping autonomous background daemon...");
                 ProcessBuilder pb = new ProcessBuilder(daemonBin.getAbsolutePath(), "stop");
                 pb.directory(getFilesDir());
-                pb.environment().put("PATH", getFilesDir().getAbsolutePath() + "/usr/bin:" + System.getenv("PATH"));
-                pb.environment().put("HOME", getFilesDir().getAbsolutePath());
+                String filesPath = getFilesDir().getAbsolutePath();
+                pb.environment().put("PATH", filesPath + "/usr/bin:" + System.getenv("PATH"));
+                pb.environment().put("HOME", filesPath);
+                pb.environment().put("PREFIX", filesPath + "/usr");
+                pb.environment().put("LD_LIBRARY_PATH", filesPath + "/usr/lib");
                 Process p = pb.start();
                 if (!p.waitFor(1500, TimeUnit.MILLISECONDS)) {
                     Log.w(TAG, "agy-daemon stop timed out after 1500ms; destroying forcibly");

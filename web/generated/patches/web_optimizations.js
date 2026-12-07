@@ -57,7 +57,7 @@ function installGpu(doc) {
 
 /**
  * patches/web_optimizations/liquid-glass.js - Full-surface Liquid Glass UI
- * with theme-adaptive ambient backdrop and frosted blur surfaces.
+ * overriding body[data-agy-theme] tokens and opaque composer/card rules.
  */
 function installLiquidGlass(global, doc) {
   var STORAGE_KEY = 'ag_liquid_glass';
@@ -95,66 +95,111 @@ function installLiquidGlass(global, doc) {
       style.setAttribute('data-agy', 'liquid-glass');
       style.textContent =
         /* Ambient backdrop (Dark default) */
-        'html.ag-liquid-glass, html.ag-liquid-glass body {' +
-        '  background-color: #070b14 !important;' +
+        'html.ag-liquid-glass,' +
+        'html.ag-liquid-glass body,' +
+        'html.ag-liquid-glass body[data-agy-theme] {' +
+        '  background-color: #060a14 !important;' +
         '  background-image:' +
-        '    radial-gradient(120% 85% at 12% 8%, rgba(56, 189, 248, 0.19) 0%, transparent 55%),' +
-        '    radial-gradient(95% 80% at 88% 18%, rgba(99, 102, 241, 0.22) 0%, transparent 58%),' +
-        '    radial-gradient(110% 90% at 50% 95%, rgba(20, 184, 166, 0.16) 0%, transparent 60%) !important;' +
+        '    radial-gradient(115% 78% at 14% 10%, rgba(56, 189, 248, 0.30) 0%, transparent 56%),' +
+        '    radial-gradient(95% 75% at 86% 20%, rgba(129, 140, 248, 0.32) 0%, transparent 58%),' +
+        '    radial-gradient(105% 85% at 48% 92%, rgba(20, 184, 166, 0.24) 0%, transparent 62%) !important;' +
         '  background-attachment: fixed !important;' +
         '}' +
         /* Ambient backdrop (Light) */
-        'html.ag-liquid-glass.light, html.ag-liquid-glass body.theme-light, html.ag-liquid-glass .vscode-light {' +
-        '  background-color: #eef4fb !important;' +
+        'html.ag-liquid-glass.light,' +
+        'html.ag-liquid-glass body.theme-light,' +
+        'html.ag-liquid-glass body[data-agy-theme].vscode-light,' +
+        'html.ag-liquid-glass .vscode-light {' +
+        '  background-color: #eaf2fc !important;' +
         '  background-image:' +
-        '    radial-gradient(120% 85% at 12% 8%, rgba(56, 189, 248, 0.22) 0%, transparent 55%),' +
-        '    radial-gradient(95% 80% at 88% 18%, rgba(167, 139, 250, 0.20) 0%, transparent 58%),' +
-        '    radial-gradient(110% 90% at 50% 95%, rgba(52, 211, 153, 0.16) 0%, transparent 60%) !important;' +
+        '    radial-gradient(115% 78% at 14% 10%, rgba(56, 189, 248, 0.30) 0%, transparent 56%),' +
+        '    radial-gradient(95% 75% at 86% 20%, rgba(167, 139, 250, 0.28) 0%, transparent 58%),' +
+        '    radial-gradient(105% 85% at 48% 92%, rgba(52, 211, 153, 0.24) 0%, transparent 62%) !important;' +
         '  background-attachment: fixed !important;' +
         '}' +
-        /* Translucent Dark theme variables */
-        'html.ag-liquid-glass {' +
-        '  --shell: rgba(12, 17, 30, 0.42) !important;' +
-        '  --background: rgba(12, 17, 30, 0.36) !important;' +
-        '  --sidebar: rgba(16, 23, 40, 0.56) !important;' +
-        '  --sidebar-secondary: rgba(24, 34, 56, 0.54) !important;' +
-        '  --sidebar-muted: rgba(18, 25, 44, 0.48) !important;' +
-        '  --card: rgba(22, 31, 52, 0.52) !important;' +
-        '  --card-border: rgba(255, 255, 255, 0.12) !important;' +
-        '  --muted: rgba(20, 29, 48, 0.50) !important;' +
-        '  --secondary: rgba(34, 46, 74, 0.54) !important;' +
-        '  --border: rgba(255, 255, 255, 0.12) !important;' +
-        '  --glass: rgba(20, 29, 48, 0.62) !important;' +
-        '  --glass-border: rgba(255, 255, 255, 0.18) !important;' +
-        '  --glass-highlight: rgba(255, 255, 255, 0.18) !important;' +
-        '  --glass-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55), 0 4px 14px -2px rgba(0, 0, 0, 0.35) !important;' +
+        /* Translucent Dark theme variables (override body[data-agy-theme]) */
+        'html.ag-liquid-glass,' +
+        'html.ag-liquid-glass body,' +
+        'html.ag-liquid-glass body[data-agy-theme] {' +
+        '  --shell: rgba(10, 16, 30, 0.34) !important;' +
+        '  --shell-canvas: transparent !important;' +
+        '  --background: transparent !important;' +
+        '  --color-background: transparent !important;' +
+        '  --sidebar: rgba(16, 25, 44, 0.52) !important;' +
+        '  --color-sidebar: rgba(16, 25, 44, 0.52) !important;' +
+        '  --sidebar-secondary: rgba(24, 36, 62, 0.50) !important;' +
+        '  --sidebar-muted: rgba(18, 28, 48, 0.46) !important;' +
+        '  --card: rgba(24, 36, 62, 0.44) !important;' +
+        '  --color-card: rgba(24, 36, 62, 0.44) !important;' +
+        '  --card-border: rgba(255, 255, 255, 0.16) !important;' +
+        '  --color-card-border: rgba(255, 255, 255, 0.16) !important;' +
+        '  --muted: rgba(22, 33, 56, 0.44) !important;' +
+        '  --color-muted: rgba(22, 33, 56, 0.44) !important;' +
+        '  --secondary: rgba(38, 54, 88, 0.50) !important;' +
+        '  --color-secondary: rgba(38, 54, 88, 0.50) !important;' +
+        '  --border: rgba(255, 255, 255, 0.14) !important;' +
+        '  --color-border: rgba(255, 255, 255, 0.14) !important;' +
+        '  --glass: rgba(22, 34, 58, 0.52) !important;' +
+        '  --glass-border: rgba(255, 255, 255, 0.22) !important;' +
+        '  --glass-highlight: rgba(255, 255, 255, 0.24) !important;' +
+        '  --glass-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.58), 0 4px 14px -2px rgba(0, 0, 0, 0.36) !important;' +
+        '  --onyx-frame: rgba(255, 255, 255, 0.08) !important;' +
+        '  --onyx-raised: rgba(24, 36, 62, 0.46) !important;' +
         '}' +
         /* Translucent Light theme variables */
-        'html.ag-liquid-glass.light, html.ag-liquid-glass body.theme-light, html.ag-liquid-glass .vscode-light {' +
-        '  --shell: rgba(255, 255, 255, 0.44) !important;' +
-        '  --background: rgba(255, 255, 255, 0.38) !important;' +
-        '  --sidebar: rgba(255, 255, 255, 0.58) !important;' +
-        '  --sidebar-secondary: rgba(245, 249, 255, 0.62) !important;' +
-        '  --sidebar-muted: rgba(240, 246, 255, 0.52) !important;' +
-        '  --card: rgba(255, 255, 255, 0.56) !important;' +
-        '  --card-border: rgba(15, 23, 42, 0.10) !important;' +
-        '  --muted: rgba(248, 251, 255, 0.54) !important;' +
-        '  --secondary: rgba(226, 236, 249, 0.62) !important;' +
-        '  --border: rgba(15, 23, 42, 0.11) !important;' +
-        '  --glass: rgba(255, 255, 255, 0.68) !important;' +
-        '  --glass-border: rgba(255, 255, 255, 0.72) !important;' +
-        '  --glass-highlight: rgba(255, 255, 255, 0.85) !important;' +
-        '  --glass-shadow: 0 16px 36px -12px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;' +
+        'html.ag-liquid-glass.light,' +
+        'html.ag-liquid-glass body.theme-light,' +
+        'html.ag-liquid-glass body[data-agy-theme].vscode-light,' +
+        'html.ag-liquid-glass .vscode-light {' +
+        '  --shell: rgba(255, 255, 255, 0.36) !important;' +
+        '  --shell-canvas: transparent !important;' +
+        '  --background: transparent !important;' +
+        '  --color-background: transparent !important;' +
+        '  --sidebar: rgba(255, 255, 255, 0.52) !important;' +
+        '  --color-sidebar: rgba(255, 255, 255, 0.52) !important;' +
+        '  --sidebar-secondary: rgba(246, 250, 255, 0.58) !important;' +
+        '  --sidebar-muted: rgba(240, 247, 255, 0.48) !important;' +
+        '  --card: rgba(255, 255, 255, 0.50) !important;' +
+        '  --color-card: rgba(255, 255, 255, 0.50) !important;' +
+        '  --card-border: rgba(255, 255, 255, 0.72) !important;' +
+        '  --color-card-border: rgba(255, 255, 255, 0.72) !important;' +
+        '  --muted: rgba(248, 252, 255, 0.48) !important;' +
+        '  --color-muted: rgba(248, 252, 255, 0.48) !important;' +
+        '  --secondary: rgba(228, 238, 252, 0.56) !important;' +
+        '  --color-secondary: rgba(228, 238, 252, 0.56) !important;' +
+        '  --border: rgba(15, 23, 42, 0.12) !important;' +
+        '  --color-border: rgba(15, 23, 42, 0.12) !important;' +
+        '  --glass: rgba(255, 255, 255, 0.58) !important;' +
+        '  --glass-border: rgba(255, 255, 255, 0.78) !important;' +
+        '  --glass-highlight: rgba(255, 255, 255, 0.92) !important;' +
+        '  --glass-shadow: 0 16px 38px -12px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;' +
+        '  --onyx-frame: rgba(255, 255, 255, 0.36) !important;' +
+        '  --onyx-raised: rgba(255, 255, 255, 0.54) !important;' +
+        '}' +
+        /* Composer frame & inner card (override body[data-agy-theme] opaque onyx rules) */
+        'html.ag-liquid-glass body[data-agy-theme] .surface-composer {' +
+        '  background-color: var(--onyx-frame) !important;' +
+        '  box-shadow: 0 0 0 1px var(--glass-border), var(--glass-shadow) !important;' +
+        '}' +
+        'html.ag-liquid-glass body[data-agy-theme] .surface-composer > .surface-composer-card,' +
+        'html.ag-liquid-glass body[data-agy-theme] .agy-user-bubble,' +
+        'html.ag-liquid-glass body[data-agy-theme] .agy-takeover-card {' +
+        '  background-color: var(--glass) !important;' +
+        '  -webkit-backdrop-filter: blur(26px) saturate(1.95) !important;' +
+        '  backdrop-filter: blur(26px) saturate(1.95) !important;' +
+        '  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 1px var(--glass-border), var(--glass-shadow) !important;' +
         '}' +
         /* Floating glass surfaces */
         'html.ag-liquid-glass .surface-glass,' +
         'html.ag-liquid-glass .agy-overlay,' +
         'html.ag-liquid-glass .agy-fastpick,' +
+        'html.ag-liquid-glass body[data-agy-theme] .agy-fastpick.surface-glass,' +
+        'html.ag-liquid-glass body[data-agy-theme] .quick-input-widget.surface-glass,' +
         'html.ag-liquid-glass [role="dialog"],' +
         'html.ag-liquid-glass [role="menu"],' +
         'html.ag-liquid-glass [role="listbox"] {' +
-        '  -webkit-backdrop-filter: blur(24px) saturate(1.85) !important;' +
-        '  backdrop-filter: blur(24px) saturate(1.85) !important;' +
+        '  -webkit-backdrop-filter: blur(26px) saturate(1.95) !important;' +
+        '  backdrop-filter: blur(26px) saturate(1.95) !important;' +
         '  background-color: var(--glass) !important;' +
         '  border-color: var(--glass-border) !important;' +
         '  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow) !important;' +
@@ -167,8 +212,8 @@ function installLiquidGlass(global, doc) {
         'html.ag-liquid-glass aside,' +
         'html.ag-liquid-glass header,' +
         'html.ag-liquid-glass nav {' +
-        '  -webkit-backdrop-filter: blur(18px) saturate(1.65) !important;' +
-        '  backdrop-filter: blur(18px) saturate(1.65) !important;' +
+        '  -webkit-backdrop-filter: blur(20px) saturate(1.75) !important;' +
+        '  backdrop-filter: blur(20px) saturate(1.75) !important;' +
         '  box-shadow: inset 0 1px 0 var(--glass-highlight);' +
         '}' +
         /* Keep inline code crisp without per-element backdrop layers */

@@ -61,19 +61,32 @@ def patch_main(file_path):
         + orig_hook
     )
 
-    # Detect switch and setting item components
-    # Look for setting item component used with rightElement or contrast setting
-    item_comp = "v3"
-    switch_comp = "dX"
-    re_idx = content.find('rightElement:')
-    if re_idx != -1:
-        re_window = content[max(0, re_idx - 150):min(len(content), re_idx + 150)]
-        item_m = re.search(r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{label:[^,]+,description:[^,]+,rightElement:', re_window)
-        if item_m:
+    # Detect switch and setting item components dynamically (fail if not found)
+    item_comp = None
+    switch_comp = None
+    pos = 0
+    while True:
+        re_idx = content.find("rightElement:", pos)
+        if re_idx == -1:
+            break
+        re_window = content[max(0, re_idx - 220):min(len(content), re_idx + 180)]
+        item_m = re.search(
+            r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{label:[^}]{0,250}rightElement:',
+            re_window,
+        )
+        sw_m = re.search(
+            r'rightElement:([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{checked:',
+            re_window,
+        )
+        if item_m and sw_m:
             item_comp = item_m.group(2)
-        sw_m = re.search(r'rightElement:[A-Za-z0-9_$]+\.createElement\(([A-Za-z0-9_$]+),\{checked:', re_window)
-        if sw_m:
-            switch_comp = sw_m.group(1)
+            switch_comp = sw_m.group(2)
+            break
+        pos = re_idx + len("rightElement:")
+
+    if not item_comp or not switch_comp:
+        print("[web-patch] failed to detect SettingItem / Switch components", file=sys.stderr)
+        return False
 
     orig_theme = theme_match.group(0)
     injected_theme = (

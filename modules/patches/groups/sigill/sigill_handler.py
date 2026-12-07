@@ -19,14 +19,21 @@ EXPECTED_COUNTS = (1, 2)
 TARGET_PROCMASK = bytes.fromhex("e00b80b9e10b40f9e20f40f9e32380b9e81080d2010000d41ffc3fb163000054e0031faa000000f9c0035fd6")
 REPLACEMENT_PROCMASK = bytes.fromhex("e00b80b9e10b41a9e32380b9a10000b4290040f929f97c92e90b00f9e1430091e81080d2010000d4c0035fd6")
 
+# Prevent C++ pre-clone rt_sigprocmask from blocking SIGILL (mov x8, #-1 -> mov x8, #-9).
+TARGET_CLONE_PROCMASK = bytes.fromhex("08008092e1430491e263049103018052e0031faae88b00f9e8108052010000d4")
+REPLACEMENT_CLONE_PROCMASK = bytes.fromhex("08018092e1430491e263049103018052e0031faae88b00f9e8108052010000d4")
+
 def apply(data: bytearray, verify: bool = False, dry_run: bool = False, allow_missing: bool = False) -> Tuple[bool, Dict[str, Any]]:
     raw_offsets = byte_replacer.find_offsets(data, TARGET)
     pat_offsets = byte_replacer.find_offsets(data, REPLACEMENT)
     raw_procmask = byte_replacer.find_offsets(data, TARGET_PROCMASK)
     pat_procmask = byte_replacer.find_offsets(data, REPLACEMENT_PROCMASK)
+    raw_clone = byte_replacer.find_offsets(data, TARGET_CLONE_PROCMASK)
+    pat_clone = byte_replacer.find_offsets(data, REPLACEMENT_CLONE_PROCMASK)
     
     total = len(raw_offsets) + len(pat_offsets)
     total_procmask = len(raw_procmask) + len(pat_procmask)
+    total_clone = len(raw_clone) + len(pat_clone)
     info = {
         "name": "sigill",
         "expected": list(EXPECTED_COUNTS),
@@ -36,6 +43,8 @@ def apply(data: bytearray, verify: bool = False, dry_run: bool = False, allow_mi
         "patched_offsets": [hex(x) for x in pat_offsets],
         "procmask_raw": [hex(x) for x in raw_procmask],
         "procmask_patched": [hex(x) for x in pat_procmask],
+        "clone_raw": [hex(x) for x in raw_clone],
+        "clone_patched": [hex(x) for x in pat_clone],
     }
 
     if total == 0:
@@ -53,13 +62,18 @@ def apply(data: bytearray, verify: bool = False, dry_run: bool = False, allow_mi
         info["status"] = f"procmask_unexpected_count_{total_procmask}"
         return False, info
 
+    if total_clone != 1 and not allow_missing:
+        info["status"] = f"clone_unexpected_count_{total_clone}"
+        return False, info
+
     if verify:
         ok = (len(raw_offsets) == 0 and len(pat_offsets) in EXPECTED_COUNTS
-              and (total_procmask == 0 and allow_missing or (len(raw_procmask) == 0 and len(pat_procmask) == 1)))
+              and (total_procmask == 0 and allow_missing or (len(raw_procmask) == 0 and len(pat_procmask) == 1))
+              and (total_clone == 0 and allow_missing or (len(raw_clone) == 0 and len(pat_clone) == 1)))
         info["status"] = "verified" if ok else "unverified"
         return ok, info
 
-    if len(raw_offsets) == 0 and len(raw_procmask) == 0:
+    if len(raw_offsets) == 0 and len(raw_procmask) == 0 and len(raw_clone) == 0:
         info["status"] = "already_patched"
         return True, info
 
@@ -68,6 +82,8 @@ def apply(data: bytearray, verify: bool = False, dry_run: bool = False, allow_mi
             data[off:off + len(REPLACEMENT)] = REPLACEMENT
         for off in raw_procmask:
             data[off:off + len(REPLACEMENT_PROCMASK)] = REPLACEMENT_PROCMASK
+        for off in raw_clone:
+            data[off:off + len(REPLACEMENT_CLONE_PROCMASK)] = REPLACEMENT_CLONE_PROCMASK
         info["status"] = "patched"
     else:
         info["status"] = "dry_run"

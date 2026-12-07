@@ -32,4 +32,9 @@
 
   document.documentElement.style.colorScheme = theme;
   document.documentElement.classList.add(theme);
+  try {
+    if (window.localStorage && window.localStorage.getItem('ag_liquid_glass') === 'true') {
+      document.documentElement.classList.add('ag-liquid-glass');
+    }
+  } catch (e) {}
 })();

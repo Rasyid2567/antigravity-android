@@ -92,11 +92,13 @@ def patch_main(file_path):
         files_btn_patched = True
         print("[web-patch] Injected Files button into built-in interactive folder picker modal")
 
-    if "Desktop Mode" in content or "ag_desktop_mode" in content:
+    if ("Desktop Mode" in content or "ag_desktop_mode" in content) and (
+        "Liquid Glass" in content or "ag_liquid_glass" in content
+    ):
         if folder_patched or files_btn_patched:
             with open(file_path, "w", encoding="utf-8") as f:
                 f.write(content)
-        print("[web-patch] Desktop Mode toggle already present in main.js")
+        print("[web-patch] Appearance toggles already present in main.js")
         return True
 
     # 1. State hook injection pattern in Appearance component:
@@ -135,6 +137,12 @@ def patch_main(file_path):
         f"var onDesktopToggle=(0,{react_id}.useCallback)(v=>{{"
         "setIsDesktop(v);try{localStorage.setItem('ag_desktop_mode',String(v));"
         "if(window.Android&&typeof window.Android.setDesktopMode==='function')window.Android.setDesktopMode(v)}catch(_){}},[]);"
+        f"var [isLiquidGlass,setIsLiquidGlass]=(0,{react_id}.useState)(()=>{{"
+        "try{return localStorage.getItem('ag_liquid_glass')==='true'}catch(_){return !1}});"
+        f"var onLiquidGlassToggle=(0,{react_id}.useCallback)(v=>{{"
+        "setIsLiquidGlass(v);try{localStorage.setItem('ag_liquid_glass',String(v));"
+        "if(window.__agLiquidGlass&&typeof window.__agLiquidGlass.setEnabled==='function'){window.__agLiquidGlass.setEnabled(v)}"
+        "else{document.documentElement.classList.toggle('ag-liquid-glass',!!v)}}catch(_){}},[]);"
         + orig_hook
     )
 
@@ -170,6 +178,8 @@ def patch_main(file_path):
         orig_theme
         + f',{react_id}.createElement({item_comp},{{label:"Desktop Mode",description:"Use desktop viewport and user agent for the workspace",'
         + f'rightElement:{react_id}.createElement({switch_comp},{{checked:isDesktop,onCheckedChange:onDesktopToggle}})}})'
+        + f',{react_id}.createElement({item_comp},{{label:"Liquid Glass",description:"Enable frosted liquid glass blur and translucent surfaces",'
+        + f'rightElement:{react_id}.createElement({switch_comp},{{checked:isLiquidGlass,onCheckedChange:onLiquidGlassToggle}})}})'
     )
 
     content = content.replace(orig_hook, injected_hook, 1)
@@ -178,7 +188,7 @@ def patch_main(file_path):
     with open(file_path, "w", encoding="utf-8") as f:
         f.write(content)
 
-    print("[web-patch] Successfully patched Desktop Mode toggle into main.js (mobile by default, English)")
+    print("[web-patch] Successfully patched Desktop Mode and Liquid Glass toggles into main.js")
     return True
 
 if __name__ == "__main__":

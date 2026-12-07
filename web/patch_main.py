@@ -27,8 +27,17 @@ def patch_main(file_path):
     if folder_patched:
         print(f"[web-patch] Routed Add Project (cloud-enabled) to handleStartOsFolderPicker ({folder_patched}x)")
 
+    # Ungate addWorkspaceFeatures from Electron-only so Yoa (window.dialog.showOpenDialog)
+    # is active on Android WebView instead of the web QuickInputBox browser.
+    awf_pat = re.compile(
+        r'addWorkspaceFeatures:\{feature:([A-Za-z0-9_$]+)\?\?\[\],applyFirst:\[\{runtimeGating:\{host:\[[A-Za-z0-9_$.]+\.Electron\]\},feature:(\[[A-Za-z0-9_$]+\(\1\?\.find\([A-Za-z0-9_$]+=>[A-Za-z0-9_$]+\.id==="add-folder"\)\)\])\}\]\}'
+    )
+    content, awf_patched = awf_pat.subn(r'addWorkspaceFeatures:{feature:\2}', content)
+    if awf_patched:
+        print(f"[web-patch] Enabled window.dialog (Yoa) for addWorkspaceFeatures ({awf_patched}x)")
+
     if "Desktop Mode" in content or "ag_desktop_mode" in content:
-        if folder_patched:
+        if folder_patched or awf_patched:
             with open(file_path, "w", encoding="utf-8") as f:
                 f.write(content)
         print("[web-patch] Desktop Mode toggle already present in main.js")

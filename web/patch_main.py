@@ -18,7 +18,7 @@ def patch_main(file_path):
     with open(file_path, "r", encoding="utf-8") as f:
         content = f.read()
 
-    # Always ensure Add Project routes to OS folder picker (native ProjectFolderDialog)
+    # Always ensure Add Project routes to interactive folder picker (handleStartOsFolderPicker)
     # even when cloud is enabled in 2.38.0+.
     folder_pat = re.compile(
         r'(tooltipText:"Create a project on this computer or remotely\.",onClick:)([A-Za-z0-9_$]+)\.handleStartExistingFlow\b'
@@ -27,17 +27,73 @@ def patch_main(file_path):
     if folder_patched:
         print(f"[web-patch] Routed Add Project (cloud-enabled) to handleStartOsFolderPicker ({folder_patched}x)")
 
-    # Ungate addWorkspaceFeatures from Electron-only so Yoa (window.dialog.showOpenDialog)
-    # is active on Android WebView instead of the web QuickInputBox browser.
-    awf_pat = re.compile(
-        r'addWorkspaceFeatures:\{feature:([A-Za-z0-9_$]+)\?\?\[\],applyFirst:\[\{runtimeGating:\{host:\[[A-Za-z0-9_$.]+\.Electron\]\},feature:(\[[A-Za-z0-9_$]+\(\1\?\.find\([A-Za-z0-9_$]+=>[A-Za-z0-9_$]+\.id==="add-folder"\)\)\])\}\]\}'
-    )
-    content, awf_patched = awf_pat.subn(r'addWorkspaceFeatures:{feature:\2}', content)
-    if awf_patched:
-        print(f"[web-patch] Enabled window.dialog (Yoa) for addWorkspaceFeatures ({awf_patched}x)")
+    # Inject a compact "Files" button (Android SAF ACTION_OPEN_DOCUMENT_TREE) into
+    # the built-in interactive folder picker modal (TNc -> JZ -> KNc rightAddon).
+    files_btn_patched = False
+    if "fastpick-files-button" not in content:
+        anchor = 'placeholder:"Type absolute path or navigate folders..."'
+        idx = content.find(anchor)
+        if idx == -1:
+            print("[web-patch] interactive folder picker placeholder not found", file=sys.stderr)
+            return False
+
+        win_start = max(0, idx - 1600)
+        win_end = min(len(content), idx + 450)
+        win_text = content[win_start:win_end]
+
+        react_m = re.search(
+            r'([A-Za-z0-9_$]+)\.createElement\([A-Za-z0-9_$]+,\{items:[A-Za-z0-9_$]+,zClassName:"z-\[5100\]"',
+            win_text,
+        )
+        btn_m = re.search(
+            r'createElement\(([A-Za-z0-9_$]+),\{size:"md",variant:"secondary",\s*onClick:',
+            win_text,
+        )
+        icon_m = re.search(
+            r'createElement\(([A-Za-z0-9_$]+),\{name:[^,}]+,size:18\}',
+            win_text,
+        )
+        ib_pat = re.compile(
+            r'(inputBoxProps:\{placeholder:"Type absolute path or navigate folders\.\.\.",.*?'
+            r'onEnterWithoutSelection:([A-Za-z0-9_$]+)=>\{\2=\2\.trim\(\)\|\|[A-Za-z0-9_$]+;[A-Za-z0-9_$]+\(\2,([A-Za-z0-9_$]+)\)\})(\})'
+        )
+        ib_m = ib_pat.search(win_text)
+
+        if not (react_m and btn_m and icon_m and ib_m):
+            print(
+                f"[web-patch] failed to detect interactive folder picker components: "
+                f"react={bool(react_m)}, btn={bool(btn_m)}, icon={bool(icon_m)}, inputBox={bool(ib_m)}",
+                file=sys.stderr,
+            )
+            return False
+
+        fp_react = react_m.group(1)
+        fp_btn = btn_m.group(1)
+        fp_icon = icon_m.group(1)
+        fp_nav = ib_m.group(3)
+
+        right_addon = (
+            f',rightAddon:window.dialog&&typeof window.dialog.showOpenDialog==="function"?'
+            f'{fp_react}.createElement({fp_btn},{{size:"md",variant:"secondary","data-testid":"fastpick-files-button",'
+            f'className:"ml-1 shrink-0 gap-1",title:"Pilih dari Files",'
+            f'onClick:()=>{{Promise.resolve(window.dialog.showOpenDialog()).then(J=>{{'
+            f'var K=typeof J==="string"?J:Array.isArray(J)?J[0]:J&&Array.isArray(J.filePaths)?J.filePaths[0]:null;'
+            f'K&&{fp_nav}(K)}}).catch(()=>{{}})}},type:"button"}},'
+            f'{fp_react}.createElement({fp_icon},{{name:"folder_open",size:15}}),"Files"):null'
+        )
+        new_win = (
+            win_text[:ib_m.start()]
+            + ib_m.group(1)
+            + right_addon
+            + ib_m.group(4)
+            + win_text[ib_m.end():]
+        )
+        content = content[:win_start] + new_win + content[win_end:]
+        files_btn_patched = True
+        print("[web-patch] Injected Files button into built-in interactive folder picker modal")
 
     if "Desktop Mode" in content or "ag_desktop_mode" in content:
-        if folder_patched or awf_patched:
+        if folder_patched or files_btn_patched:
             with open(file_path, "w", encoding="utf-8") as f:
                 f.write(content)
         print("[web-patch] Desktop Mode toggle already present in main.js")

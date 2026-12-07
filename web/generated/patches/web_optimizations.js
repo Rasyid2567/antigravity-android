@@ -145,6 +145,9 @@ function installLiquidGlass(global, doc) {
         '  --glass-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.58), 0 4px 14px -2px rgba(0, 0, 0, 0.36) !important;' +
         '  --onyx-frame: rgba(255, 255, 255, 0.08) !important;' +
         '  --onyx-raised: rgba(24, 36, 62, 0.46) !important;' +
+        '  --onyx-well: rgba(255, 255, 255, 0.07) !important;' +
+        '  --onyx-key: rgba(255, 255, 255, 0.16) !important;' +
+        '  --onyx-selected: rgba(255, 255, 255, 0.14) !important;' +
         '}' +
         /* Translucent Light theme variables */
         'html.ag-liquid-glass.light,' +
@@ -175,6 +178,9 @@ function installLiquidGlass(global, doc) {
         '  --glass-shadow: 0 16px 38px -12px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;' +
         '  --onyx-frame: rgba(255, 255, 255, 0.36) !important;' +
         '  --onyx-raised: rgba(255, 255, 255, 0.54) !important;' +
+        '  --onyx-well: rgba(255, 255, 255, 0.42) !important;' +
+        '  --onyx-key: rgba(255, 255, 255, 0.82) !important;' +
+        '  --onyx-selected: rgba(255, 255, 255, 0.72) !important;' +
         '}' +
         /* Composer frame & inner card (override body[data-agy-theme] opaque onyx rules) */
         'html.ag-liquid-glass body[data-agy-theme] .surface-composer {' +
@@ -203,6 +209,32 @@ function installLiquidGlass(global, doc) {
         '  background-color: var(--glass) !important;' +
         '  border-color: var(--glass-border) !important;' +
         '  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow) !important;' +
+        '}' +
+        /* Settings & Artifact cards */
+        'html.ag-liquid-glass .agy-card,' +
+        'html.ag-liquid-glass body[data-agy-theme] .agy-card,' +
+        'html.ag-liquid-glass .artifact-card,' +
+        'html.ag-liquid-glass body[data-agy-theme] .artifact-card {' +
+        '  background-color: var(--card) !important;' +
+        '  border-color: var(--glass-border) !important;' +
+        '  -webkit-backdrop-filter: blur(22px) saturate(1.85) !important;' +
+        '  backdrop-filter: blur(22px) saturate(1.85) !important;' +
+        '  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 28px -10px rgba(0, 0, 0, 0.35) !important;' +
+        '}' +
+        /* Toggle groups, active pills & comboboxes */
+        'html.ag-liquid-glass body[data-agy-theme] [data-slot="toggle-group"],' +
+        'html.ag-liquid-glass body[data-agy-theme] [role="combobox"],' +
+        'html.ag-liquid-glass body[data-agy-theme] .agy-pill,' +
+        'html.ag-liquid-glass body[data-agy-theme] .agy-aux-tab {' +
+        '  background-color: var(--onyx-well) !important;' +
+        '  border-color: var(--glass-border) !important;' +
+        '  -webkit-backdrop-filter: blur(14px) saturate(1.7) !important;' +
+        '  backdrop-filter: blur(14px) saturate(1.7) !important;' +
+        '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;' +
+        '}' +
+        'html.ag-liquid-glass body[data-agy-theme] [data-slot="toggle-group"] > button[data-pressed] {' +
+        '  background-color: var(--onyx-key) !important;' +
+        '  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 1px var(--glass-border) !important;' +
         '}' +
         /* Full-surface panels, sidebars, headers, cards & settings */
         'html.ag-liquid-glass .bg-sidebar,' +

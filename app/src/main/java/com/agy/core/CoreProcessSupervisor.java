@@ -108,6 +108,11 @@ public final class CoreProcessSupervisor {
                 } catch (InterruptedException ie) {
                     Thread.currentThread().interrupt();
                 }
+                try {
+                    streamer.join(300);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
                 if (stopping) {
                     break;
                 }

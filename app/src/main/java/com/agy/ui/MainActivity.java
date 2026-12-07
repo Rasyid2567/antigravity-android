@@ -68,6 +68,7 @@ public class MainActivity extends Activity
     private WebViewHost webViewHost;
     private SplashController splash;
     private FrameLayout rootLayout;
+    private ProjectFolderDialog projectFolderDialog;
 
     private boolean appLoaded = false;
     private boolean activityResumed = false;
@@ -254,6 +255,10 @@ public class MainActivity extends Activity
                 }
             }
         }
+        if (projectFolderDialog != null) {
+            projectFolderDialog.dismissQuietly();
+            projectFolderDialog = null;
+        }
         super.onDestroy();
     }
 
@@ -300,6 +305,9 @@ public class MainActivity extends Activity
             AppLifecycle.resume(webViewHost.getWebView());
         }
         refreshTheme();
+        if (projectFolderDialog != null && projectFolderDialog.isShowing()) {
+            projectFolderDialog.revalidate();
+        }
         handler.removeCallbacks(pollServer);
         handler.post(pollServer);
     }
@@ -429,6 +437,44 @@ public class MainActivity extends Activity
     public static final int REQUEST_DIR_CHOOSER = 2002;
 
     public void launchDirectoryPicker() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (isFinishing()) {
+                    deliverDirectoryPickerResult(null);
+                    return;
+                }
+                if (projectFolderDialog != null) {
+                    projectFolderDialog.dismissQuietly();
+                }
+                projectFolderDialog = new ProjectFolderDialog(
+                        MainActivity.this,
+                        themeManager,
+                        runtimeManager,
+                        new ProjectFolderDialog.Callback() {
+                            @Override
+                            public void onRequestFilesPicker(String currentPath) {
+                                launchSafFilesPicker();
+                            }
+
+                            @Override
+                            public void onPathConfirmed(String absolutePath) {
+                                projectFolderDialog = null;
+                                deliverDirectoryPickerResult(absolutePath);
+                            }
+
+                            @Override
+                            public void onCancelled() {
+                                projectFolderDialog = null;
+                                deliverDirectoryPickerResult(null);
+                            }
+                        });
+                projectFolderDialog.show();
+            }
+        });
+    }
+
+    private void launchSafFilesPicker() {
         try {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -436,9 +482,24 @@ public class MainActivity extends Activity
             startActivityForResult(intent, REQUEST_DIR_CHOOSER);
         } catch (Throwable t) {
             Log.w(TAG, "Cannot launch directory picker: " + t.getMessage());
-            if (webViewHost != null && webViewHost.getWebView() != null) {
-                webViewHost.getWebView().evaluateJavascript("window.__onDirectoryPicked && window.__onDirectoryPicked(null);", null);
+            if (projectFolderDialog != null && projectFolderDialog.isShowing()) {
+                projectFolderDialog.onFilesPickerResult(null);
+            } else {
+                deliverDirectoryPickerResult(null);
             }
+        }
+    }
+
+    private void deliverDirectoryPickerResult(final String path) {
+        if (webViewHost != null && webViewHost.getWebView() != null) {
+            webViewHost.getWebView().post(new Runnable() {
+                @Override
+                public void run() {
+                    String jsArg = path != null ? org.json.JSONObject.quote(path) : "null";
+                    webViewHost.getWebView().evaluateJavascript(
+                            "window.__onDirectoryPicked && window.__onDirectoryPicked(" + jsArg + ");", null);
+                }
+            });
         }
     }
 
@@ -457,16 +518,10 @@ public class MainActivity extends Activity
                 } catch (Throwable ignored) {}
                 realPath = com.agy.util.DocumentsContractHelper.resolveTreeUriToPath(this, treeUri);
             }
-            if (webViewHost != null && webViewHost.getWebView() != null) {
-                final String path = realPath;
-                webViewHost.getWebView().post(new Runnable() {
-                    @Override
-                    public void run() {
-                        String jsArg = path != null ? org.json.JSONObject.quote(path) : "null";
-                        webViewHost.getWebView().evaluateJavascript(
-                                "window.__onDirectoryPicked && window.__onDirectoryPicked(" + jsArg + ");", null);
-                    }
-                });
+            if (projectFolderDialog != null && projectFolderDialog.isShowing()) {
+                projectFolderDialog.onFilesPickerResult(realPath);
+            } else {
+                deliverDirectoryPickerResult(realPath);
             }
             return;
         }

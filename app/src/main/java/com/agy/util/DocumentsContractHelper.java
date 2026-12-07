@@ -29,38 +29,86 @@ public final class DocumentsContractHelper {
                 return null;
             }
             String baseStorage = Environment.getExternalStorageDirectory().getAbsolutePath();
-
-            // Format is often "primary:Documents/my-project" or "<volume-uuid>:folder"
-            if (documentId.startsWith("primary:")) {
-                String subPath = documentId.substring("primary:".length());
-                if (subPath.startsWith("/")) {
-                    subPath = subPath.substring(1);
-                }
-                return subPath.isEmpty() ? baseStorage : new File(baseStorage, subPath).getAbsolutePath();
-            }
-
-            String[] parts = documentId.split(":");
-            if (parts.length > 1) {
-                String volume = parts[0];
-                String subPath = parts[1];
-                if (subPath.startsWith("/")) {
-                    subPath = subPath.substring(1);
-                }
-                if ("primary".equalsIgnoreCase(volume)) {
-                    return subPath.isEmpty() ? baseStorage : new File(baseStorage, subPath).getAbsolutePath();
-                }
-                File external = new File("/storage/" + volume + "/" + subPath);
-                if (external.exists()) {
-                    return external.getAbsolutePath();
-                }
-                return subPath.isEmpty() ? baseStorage : new File(baseStorage, subPath).getAbsolutePath();
-            }
-
-            String cleanDocId = documentId.startsWith("/") ? documentId.substring(1) : documentId;
-            return cleanDocId.isEmpty() ? baseStorage : new File(baseStorage, cleanDocId).getAbsolutePath();
+            String downloadsPath = Environment.getExternalStoragePublicDirectory(
+                    Environment.DIRECTORY_DOWNLOADS).getAbsolutePath();
+            String documentsPath = Environment.getExternalStoragePublicDirectory(
+                    Environment.DIRECTORY_DOCUMENTS).getAbsolutePath();
+            return resolveDocumentId(treeUri.getAuthority(), documentId, baseStorage, downloadsPath, documentsPath);
         } catch (Throwable t) {
             Log.w(TAG, "Error resolving tree uri to path: " + treeUri, t);
             return null;
         }
+    }
+
+    /**
+     * Resolves a SAF document ID (e.g. primary:..., home:..., raw:..., downloads)
+     * into a normalized filesystem path.
+     */
+    public static String resolveDocumentId(String authority, String documentId,
+                                           String baseStorage, String downloadsPath,
+                                           String documentsPath) {
+        if (documentId == null || documentId.trim().isEmpty()) {
+            return null;
+        }
+        String trimmed = documentId.trim();
+
+        // 1. Direct raw path (e.g. "raw:/storage/emulated/0/Download/foo")
+        if (trimmed.startsWith("raw:")) {
+            String rawPath = trimmed.substring("raw:".length());
+            if (!rawPath.isEmpty()) {
+                return new File(rawPath).getAbsolutePath();
+            }
+        }
+
+        // 2. Downloads provider virtual root ("downloads", "msd:...", numeric ID)
+        if ("com.android.providers.downloads.documents".equals(authority)) {
+            if ("downloads".equalsIgnoreCase(trimmed)
+                    || trimmed.startsWith("msd:")
+                    || trimmed.matches("\\d+")) {
+                return new File(downloadsPath).getAbsolutePath();
+            }
+        }
+        if ("downloads".equalsIgnoreCase(trimmed)) {
+            return new File(downloadsPath).getAbsolutePath();
+        }
+
+        // 3. Volume/root-prefixed IDs ("primary:...", "home:...", "<uuid>:...")
+        int colonIdx = trimmed.indexOf(':');
+        if (colonIdx >= 0) {
+            String volume = trimmed.substring(0, colonIdx);
+            String subPath = stripLeadingSlashes(trimmed.substring(colonIdx + 1));
+
+            if ("primary".equalsIgnoreCase(volume)) {
+                return joinNormalized(baseStorage, subPath);
+            }
+            if ("home".equalsIgnoreCase(volume)) {
+                return joinNormalized(documentsPath, subPath);
+            }
+            File external = subPath.isEmpty()
+                    ? new File("/storage/" + volume)
+                    : new File("/storage/" + volume, subPath);
+            if (external.exists()) {
+                return external.getAbsolutePath();
+            }
+            return joinNormalized(baseStorage, subPath);
+        }
+
+        String cleanDocId = stripLeadingSlashes(trimmed);
+        return joinNormalized(baseStorage, cleanDocId);
+    }
+
+    private static String stripLeadingSlashes(String value) {
+        int i = 0;
+        while (i < value.length() && value.charAt(i) == '/') {
+            i++;
+        }
+        return i == 0 ? value : value.substring(i);
+    }
+
+    private static String joinNormalized(String base, String subPath) {
+        if (subPath == null || subPath.isEmpty()) {
+            return new File(base).getAbsolutePath();
+        }
+        return new File(base, subPath).getAbsolutePath();
     }
 }

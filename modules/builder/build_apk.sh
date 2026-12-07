@@ -144,7 +144,11 @@ python3 "$SCRIPT_DIR/align.py" "$BUILD_DIR/unaligned.apk" "$BUILD_DIR/aligned.ap
 
 # Phase 08: Sign and Verify APK
 echo -e "\n>>> [8/8] Signing and Verifying APK..."
-bash "$SCRIPT_DIR/08_sign.sh" "$BUILD_DIR/aligned.apk" "$OUT_APK" "$TOOLS_DIR/debug.keystore"
+SIGN_KS="${AGY_RELEASE_KEYSTORE:-$TOOLS_DIR/debug.keystore}"
+SIGN_ALIAS="${AGY_RELEASE_KEY_ALIAS:-androiddebugkey}"
+SIGN_KEY_PASS="${AGY_RELEASE_KEY_PASS:-android}"
+SIGN_STORE_PASS="${AGY_RELEASE_STORE_PASS:-android}"
+bash "$SCRIPT_DIR/08_sign.sh" "$BUILD_DIR/aligned.apk" "$OUT_APK" "$SIGN_KS" "$SIGN_ALIAS" "$SIGN_KEY_PASS" "$SIGN_STORE_PASS"
 bash "$SCRIPT_DIR/09_verify.sh" "$OUT_APK"
 
 echo "============================================================"

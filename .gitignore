@@ -34,3 +34,9 @@ standalone_runtime/
 *~
 .idea/
 .vscode/
+
+# Local signing secrets
+keystore/
+*.jks
+*.keystore
+.env.signing

@@ -182,12 +182,23 @@ function installLiquidGlass(global, doc) {
         '  --onyx-key: rgba(255, 255, 255, 0.82) !important;' +
         '  --onyx-selected: rgba(255, 255, 255, 0.72) !important;' +
         '}' +
-        /* Composer frame & inner card (override body[data-agy-theme] opaque onyx rules) */
+        /* Unified single-layer Liquid Glass composer container */
         'html.ag-liquid-glass body[data-agy-theme] .surface-composer {' +
-        '  background-color: var(--onyx-frame) !important;' +
-        '  box-shadow: 0 0 0 1px var(--glass-border), var(--glass-shadow) !important;' +
+        '  background-color: var(--glass) !important;' +
+        '  -webkit-backdrop-filter: blur(26px) saturate(1.95) !important;' +
+        '  backdrop-filter: blur(26px) saturate(1.95) !important;' +
+        '  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 1px var(--glass-border), var(--glass-shadow) !important;' +
         '}' +
         'html.ag-liquid-glass body[data-agy-theme] .surface-composer > .surface-composer-card,' +
+        'html.ag-liquid-glass .surface-composer-card .bg-card,' +
+        'html.ag-liquid-glass .surface-composer-card .bg-muted,' +
+        'html.ag-liquid-glass .surface-composer-card .surface-opaque {' +
+        '  background-color: transparent !important;' +
+        '  border-color: transparent !important;' +
+        '  -webkit-backdrop-filter: none !important;' +
+        '  backdrop-filter: none !important;' +
+        '  box-shadow: none !important;' +
+        '}' +
         'html.ag-liquid-glass body[data-agy-theme] .agy-user-bubble,' +
         'html.ag-liquid-glass body[data-agy-theme] .agy-takeover-card {' +
         '  background-color: var(--glass) !important;' +

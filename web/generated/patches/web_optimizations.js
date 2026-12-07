@@ -190,6 +190,7 @@ function installLiquidGlass(global, doc) {
         '  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 1px var(--glass-border), var(--glass-shadow) !important;' +
         '}' +
         'html.ag-liquid-glass body[data-agy-theme] .surface-composer > .surface-composer-card,' +
+        'html.ag-liquid-glass .surface-composer [contenteditable="true"],' +
         'html.ag-liquid-glass .surface-composer-card .bg-card,' +
         'html.ag-liquid-glass .surface-composer-card .bg-muted,' +
         'html.ag-liquid-glass .surface-composer-card .surface-opaque {' +
@@ -234,7 +235,7 @@ function installLiquidGlass(global, doc) {
         '}' +
         /* Toggle groups, active pills & comboboxes */
         'html.ag-liquid-glass body[data-agy-theme] [data-slot="toggle-group"],' +
-        'html.ag-liquid-glass body[data-agy-theme] [role="combobox"],' +
+        'html.ag-liquid-glass body[data-agy-theme] button[role="combobox"],' +
         'html.ag-liquid-glass body[data-agy-theme] .agy-pill,' +
         'html.ag-liquid-glass body[data-agy-theme] .agy-aux-tab {' +
         '  background-color: var(--onyx-well) !important;' +

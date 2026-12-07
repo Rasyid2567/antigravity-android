@@ -18,7 +18,19 @@ def patch_main(file_path):
     with open(file_path, "r", encoding="utf-8") as f:
         content = f.read()
 
+    # Always ensure Add Project routes to OS folder picker (native ProjectFolderDialog)
+    # even when cloud is enabled in 2.38.0+.
+    folder_pat = re.compile(
+        r'(tooltipText:"Create a project on this computer or remotely\.",onClick:)([A-Za-z0-9_$]+)\.handleStartExistingFlow\b'
+    )
+    content, folder_patched = folder_pat.subn(r'\1\2.handleStartOsFolderPicker', content)
+    if folder_patched:
+        print(f"[web-patch] Routed Add Project (cloud-enabled) to handleStartOsFolderPicker ({folder_patched}x)")
+
     if "Desktop Mode" in content or "ag_desktop_mode" in content:
+        if folder_patched:
+            with open(file_path, "w", encoding="utf-8") as f:
+                f.write(content)
         print("[web-patch] Desktop Mode toggle already present in main.js")
         return True
 
